@@ -320,7 +320,18 @@
     <div id="footer-placeholder"></div>
     <div id="auth-popup-placeholder"></div>
 
-    <script src="scripts/js/navbar.js"></script>
+    <!-- Add these at the bottom, before closing body tag -->
+    
+    <!-- 1. Load the Context Bridge as a module -->
+    <script type="module" src="context/AuthContext.js"></script>
+    
+    <!-- 2. Load Navbar as a module so it can import AuthManager -->
+    <script type="module" src="scripts/js/navbar.js"></script>
+    
+    <!-- 3. Load Firebase Auth as a module -->
+    <script type="module" src="scripts/js/firebase-auth.js"></script>
+
+    <!-- Keep standard scripts for non-module files -->
     <script src="scripts/js/footer.js"></script>
     <script src="scripts/js/script.js"></script>
     <script src="scripts/js/auth-popup.js"></script>

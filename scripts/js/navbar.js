@@ -1,113 +1,73 @@
-document.addEventListener("DOMContentLoaded", function () {
+import { AuthManager } from '../../context/AuthContext.js';
 
+document.addEventListener("DOMContentLoaded", function () {
     fetch("../components/navbar.html")
         .then(response => response.text())
         .then(data => {
-        
             const placeholder = document.getElementById("navbar-placeholder");
-        
             if (!placeholder) return;
-        
             placeholder.innerHTML = data;
 
-        const hamburger = document.getElementById("hamburger");
-        const navbar = document.getElementById("navbar");
+            // Existing toggle logic
+            const hamburger = document.getElementById("hamburger");
+            const navbar = document.getElementById("navbar");
+            if (hamburger) {
+                hamburger.addEventListener("click", () => navbar.classList.toggle("active"));
+            }
 
-        if (hamburger) {
-            hamburger.addEventListener("click", function () {
-                navbar.classList.toggle("active");
-            });
-        }
-
-
-        /* -------------------------------
-           CHECK LOGIN STATE
-        -------------------------------- */
-
-        const loggedIn = localStorage.getItem("pte_user_logged_in");
-
-        const authButtons = document.getElementById("auth-buttons");
-        const userProfile = document.getElementById("user-profile");
-
-        if (loggedIn && authButtons && userProfile) {
-
-            authButtons.style.display = "none";
-            userProfile.style.display = "flex";
-
-            const userName = localStorage.getItem("pte_user_name");
-            const userPhoto = localStorage.getItem("pte_user_photo");
-
+            /* -------------------------------
+               INTEGRATE AUTH MANAGER
+            -------------------------------- */
+            
+            const authButtons = document.getElementById("auth-buttons");
+            const userProfile = document.getElementById("user-profile");
             const nameElement = document.getElementById("user-name");
             const photoElement = document.getElementById("user-photo");
 
-            if (userName && nameElement) {
-                nameElement.textContent = userName;
+            function updateNavbarUI(user) {
+                if (user && authButtons && userProfile) {
+                    authButtons.style.display = "none";
+                    userProfile.style.display = "flex";
+                    if (nameElement) nameElement.textContent = user.name;
+                    if (photoElement) photoElement.src = user.photo || "";
+                } else if (authButtons && userProfile) {
+                    authButtons.style.display = "flex";
+                    userProfile.style.display = "none";
+                }
             }
 
-            if (userPhoto && photoElement) {
-                photoElement.src = userPhoto;
-            }
+            // Subscribe to AuthManager changes
+            AuthManager.subscribe(updateNavbarUI);
 
-        }
+            // Initial UI state
+            updateNavbarUI(AuthManager.user);
 
-
-        /* -------------------------------
-           PROFILE DROPDOWN
-        -------------------------------- */
-
-        if (userProfile) {
-
-            userProfile.addEventListener("click", function (e) {
-
-                userProfile.classList.toggle("active");
-
-                e.stopPropagation();
-
-            });
-
-        }
-
-        // Close dropdown when clicking outside
-        document.addEventListener("click", function () {
+            /* -------------------------------
+               PROFILE DROPDOWN & LOGOUT
+            -------------------------------- */
 
             if (userProfile) {
-                userProfile.classList.remove("active");
+                userProfile.addEventListener("click", function (e) {
+                    userProfile.classList.toggle("active");
+                    e.stopPropagation();
+                });
             }
 
-        });
-
-
-        /* -------------------------------
-           LOGOUT FUNCTION
-        -------------------------------- */
-
-        const logoutBtn = document.getElementById("logout-btn");
-
-        if (logoutBtn) {
-
-            logoutBtn.addEventListener("click", function () {
-
-                if (typeof firebaseLogout === "function") {
-
-                    firebaseLogout();
-
-                } else {
-
-                    // fallback logout
-
-                    localStorage.removeItem("pte_user_logged_in");
-                    localStorage.removeItem("pte_user_name");
-                    localStorage.removeItem("pte_user_email");
-                    localStorage.removeItem("pte_user_photo");
-
-                    window.location.href = "/index.html";
-
-                }
-
+            document.addEventListener("click", () => {
+                if (userProfile) userProfile.classList.remove("active");
             });
 
-        }
-
-    });
-
+            const logoutBtn = document.getElementById("logout-btn");
+            if (logoutBtn) {
+                logoutBtn.addEventListener("click", function () {
+                    // Just call the logout method from AuthManager
+                    AuthManager.logout();
+                    if (typeof firebaseLogout === "function") {
+                        firebaseLogout();
+                    } else {
+                        window.location.href = "/index.html";
+                    }
+                });
+            }
+        });
 });
